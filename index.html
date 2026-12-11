@@ -5,18 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="only light">
 <title>지네 못 걷기</title>
+<script>
+const GameLanguage = (() => {
+  const messages = {
+    language: ["언어", "Language", "言語", "语言", "語言"],
+    auto: ["자동", "Auto", "自動", "自动", "自動"],
+    start: ["시작", "Start", "はじめる", "开始", "開始"],
+    arcade: ["혐규오락실", "Hyeomgyu Arcade", "ヒョムギュのゲームセンター", "嫌圭游戏厅", "嫌圭遊戲廳"],
+    arcadeLink: ["혐규오락실 — 다른 게임 하러 가기", "Play another game at Hyeomgyu Arcade", "ヒョムギュのゲームセンターで別のゲームを遊ぶ", "到嫌圭游戏厅玩其他游戏", "到嫌圭遊戲廳玩其他遊戲"],
+    name: ["지네 못 걷기", "Centipede Can’t Walk", "ムカデが歩けない", "蜈蚣不会走路了", "蜈蚣不會走路了"],
+    cover: ["풀밭 길에 선 알록달록한 지네가 3과 4를 떠올린다.", "A colourful centipede on a grassy path thinks about the numbers 3 and 4.", "草の小道で、カラフルなムカデが「3」と「4」を思い浮かべている。", "一只彩色蜈蚣站在草地小路上，脑海里浮现出 3 和 4。", "一隻彩色蜈蚣站在草地小路上，腦海裡浮現出 3 和 4。"],
+    skip: ["건너뛰기", "Skip", "スキップ", "跳过", "跳過"],
+    retryLoad: ["다시 불러오기", "Reload", "再読み込み", "重新加载", "重新載入"],
+    loading: ["불러오는 중…", "Loading…", "読み込み中…", "加载中…", "載入中…"],
+    loadFail: ["게임을 불러오지 못했어요.", "The game couldn’t load.", "ゲームを読み込めませんでした。", "游戏加载失败。", "遊戲載入失敗。"],
+    tooLong: ["불러오는 데 너무 오래 걸려요.", "Loading is taking too long.", "読み込みに時間がかかっています。", "加载时间太长了。", "載入時間太久了。"],
+    no3D: ["이 기기에서는 3D 화면을 띄우지 못했어요.", "This device couldn’t open the 3D scene.", "この端末では3D画面を開けませんでした。", "此设备无法显示 3D 画面。", "此裝置無法顯示 3D 畫面。"],
+    lost: ["화면이 꺼졌어요. 다시 불러와 주세요.", "The game lost its display. Reload to play again.", "画面が表示できなくなりました。再読み込みしてください。", "画面中断了，请重新加载。", "畫面中斷了，請重新載入。"],
+    best: ["내 최고", "My best", "自己ベスト", "我的最佳", "我的最佳"],
+    newBest: ["신기록!", "New best!", "新記録！", "新纪录！", "新紀錄！"],
+    score: ["이번 기록", "This run", "今回の記録", "本局成绩", "本局成績"],
+    again: ["다시", "Try again", "もう一度", "再来一次", "再來一次"],
+    openClip: ["영상 열기", "Open clip", "動画を開く", "打开视频", "開啟影片"],
+    saveClip: ["밟히는 장면 저장", "Save the stomp clip", "踏まれた場面を保存", "保存被踩的片段", "儲存被踩的片段"],
+    download: ["다운로드 요청됨", "Download requested", "ダウンロードを要求しました", "已请求下载", "已要求下載"],
+    falls: ["넘어짐 {0}회", "Falls: {0}", "転倒 {0}回", "摔倒 {0} 次", "摔倒 {0} 次"],
+    ask: ["여우가 물었습니다.", "The fox asked.", "キツネがたずねました。", "狐狸问道。", "狐狸問道。"],
+    q1: ["지네야. 너는 그 많은 발로 어떻게 그렇게 잘 걸어가니?", "Centipede, how do you walk so well with all those feet?", "ムカデくん。そんなにたくさんの足で、どうして上手に歩けるの？", "蜈蚣啊，你有这么多只脚，怎么还走得这么顺？", "蜈蚣啊，你有這麼多隻腳，怎麼還走得這麼順？"],
+    q2: ["어느 순서로 움직이는 거야?", "Which foot do you move first?", "どの足から、どんな順番で動かすの？", "这些脚到底按什么顺序动呀？", "這些腳到底按什麼順序動呀？"],
+    m1: ["삶의 의미도 이와 같습니다. 신경 안 쓸 때는 자연스럽게 흘러가지만", "The meaning of life is much the same. When you don’t think about it, life goes along just fine…", "人生の意味もこれと同じです。気にしなければ、自然に流れていくのに、", "人生的意义也是如此。不去想它，日子本来过得好好的……", "人生的意義也是如此。不去想它，日子本來過得好好的……"],
+    m2: ["궁금해하면 인생은 꼬이기 시작하는 것입니다.", "Start wondering, and life gets all tangled up.", "気になり始めたとたん、人生はこんがらがってしまうのです。", "可一旦开始琢磨，人生就开始打结了。", "可一旦開始琢磨，人生就開始打結了。"]
+  };
+  const languages = ['ko','en','ja','zh-Hans','zh-Hant'];
+  const key = 'jine.language';
+  const valid = choice => choice === 'auto' || languages.includes(choice);
+  function readChoice() {
+    const urlChoice = new URL(location.href).searchParams.get('lang');
+    if (valid(urlChoice)) return urlChoice;
+    try { const saved = localStorage.getItem(key); if (valid(saved)) return saved; } catch {}
+    return 'auto';
+  }
+  function match(tag) {
+    const parts = String(tag || '').toLowerCase().replace(/_/g,'-').split('-');
+    if (parts[0] === 'zh') {
+      if (parts.includes('hant')) return 'zh-Hant';
+      if (parts.includes('hans')) return 'zh-Hans';
+      return parts.some(p => ['tw','hk','mo'].includes(p)) ? 'zh-Hant' : 'zh-Hans';
+    }
+    return languages.includes(parts[0]) ? parts[0] : null;
+  }
+  function resolve(choice) {
+    if (choice !== 'auto') return choice;
+    for (const tag of [...(navigator.languages || []),navigator.language]) {
+      const supported = match(tag);
+      if (supported) return supported;
+    }
+    return 'ko';
+  }
+  let choice = readChoice(), language = resolve(choice);
+  document.documentElement.lang = language;
+  function t(id, ...values) {
+    return messages[id][languages.indexOf(language)].replace(/\{(\d+)\}/g, (_, n) => String(values[n]));
+  }
+  function render() {
+    document.documentElement.lang = language;
+    document.title = t('name');
+    for (const el of document.querySelectorAll('[data-msg]')) el.textContent = t(el.dataset.msg);
+    for (const el of document.querySelectorAll('[data-aria]')) el.setAttribute('aria-label',t(el.dataset.aria));
+    for (const el of document.querySelectorAll('[data-tip]')) el.title = t(el.dataset.tip);
+    for (const el of document.querySelectorAll('meta[data-copy]')) el.content = t(el.dataset.copy);
+    for (const sel of document.querySelectorAll('.language-choice select')) sel.value = choice;
+    const og = document.querySelector('meta[property="og:locale"]');
+    if (og) og.content = {ko:'ko_KR',en:'en_US',ja:'ja_JP','zh-Hans':'zh_CN','zh-Hant':'zh_TW'}[language];
+  }
+  function apply(next) {
+    choice = next; language = resolve(next);
+    render(); document.dispatchEvent(new Event('gamelanguagechange'));
+  }
+  document.addEventListener('change', e => {
+    if (!e.target.matches('.language-choice select') || !valid(e.target.value)) return;
+    const next = e.target.value, url = new URL(location.href);
+    try {
+      if (next === 'auto') localStorage.removeItem(key); else localStorage.setItem(key,next);
+      url.searchParams.delete('lang');
+    } catch { url.searchParams.set('lang',next); }
+    if (url.href !== location.href) { try { history.replaceState(history.state,'',url); } catch {} }
+    apply(next);
+  });
+  window.addEventListener('languagechange', () => { if (choice === 'auto') apply('auto'); });
+  return { t, render, match, get language() { return language; } };
+})();
+</script>
 <meta property="og:type" content="website">
-<meta property="og:title" content="지네 못 걷기">
+<meta data-copy="name" property="og:title" content="지네 못 걷기">
 <meta property="og:url" content="https://aaffffffffff123-lang.github.io/jine/">
 <meta property="og:image" content="https://aaffffffffff123-lang.github.io/jine/preview.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="풀밭 길에 선 알록달록한 지네가 3과 4를 떠올린다.">
+<meta data-copy="cover" property="og:image:alt" content="풀밭 길에 선 알록달록한 지네가 3과 4를 떠올린다.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="지네 못 걷기">
+<meta data-copy="name" name="twitter:title" content="지네 못 걷기">
 <meta name="twitter:image" content="https://aaffffffffff123-lang.github.io/jine/preview.jpg">
-<meta name="twitter:image:alt" content="풀밭 길에 선 알록달록한 지네가 3과 4를 떠올린다.">
+<meta data-copy="cover" name="twitter:image:alt" content="풀밭 길에 선 알록달록한 지네가 3과 4를 떠올린다.">
 <script>
 (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -264,6 +355,20 @@
   #bootMsg { min-height:1.4em; font-size:16px; font-weight:800; color:#5f4a34; letter-spacing:-.2px; }
   #boot.fail #bootBug * { animation-play-state:paused; }
   @media (prefers-reduced-motion:reduce){ #bootBug * { animation:none !important; } }
+
+.language-choice{position:absolute;z-index:2;display:inline-flex;align-items:center;pointer-events:auto;touch-action:manipulation;color:var(--ink,#282016);background:#fff9ec;border:1px solid #594a38;border-radius:9px;box-shadow:0 2px 0 #36261536}
+.language-choice svg{position:absolute;left:8px;width:15px;height:15px;pointer-events:none}
+.language-choice select{font:600 13px/1.2 system-ui,sans-serif;color:inherit;background:transparent;border:0;border-radius:inherit;min-height:36px;max-width:125px;padding:4px 4px 4px 28px;cursor:pointer}
+.language-choice select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+  #titleScr .language-choice,#over .language-choice{left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))}
+  html:not([lang="ko"]) #titleScr h1{max-width:min(94vw,22ch);white-space:normal;text-align:center;line-height:1.05;text-wrap:balance;font-size:clamp(36px,10vw,78px)}
+  @media(max-height:560px){
+    #titleScr{padding-top:max(56px,calc(env(safe-area-inset-top) + 56px))}
+    html:not([lang="ko"]) #titleScr h1{font-size:clamp(32px,10vh,54px)}
+  }
+  html:not([lang="ko"]) :is(.nar,#balloonTx){word-break:normal;overflow-wrap:anywhere}
+  html:not([lang="ko"]) #save .kc{white-space:normal;text-wrap:balance}
 </style>
 </head>
 <body>
@@ -327,7 +432,7 @@
   </div>
 </div>
 
-<a id="arcadeFace" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top" aria-label="혐규오락실 — 다른 게임 하러 가기" title="혐규오락실">
+<a data-aria="arcadeLink" data-tip="arcade" id="arcadeFace" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top" aria-label="혐규오락실 — 다른 게임 하러 가기" title="혐규오락실">
   <svg viewBox="0 0 48 48" aria-hidden="true">
     <path d="M24.00 2.84 C27.19 2.93 30.48 3.49 33.44 4.70 C36.39 5.91 39.79 7.65 41.72 10.08 C43.64 12.51 44.41 16.18 44.97 19.28 C45.53 22.39 45.73 25.72 45.08 28.74 C44.42 31.76 43.07 35.11 41.06 37.40 C39.05 39.69 35.87 41.15 33.03 42.47 C30.19 43.79 27.09 45.14 24.00 45.31 C20.91 45.47 17.40 44.72 14.49 43.46 C11.58 42.19 8.30 40.21 6.54 37.72 C4.78 35.22 4.45 31.57 3.93 28.51 C3.41 25.45 2.76 22.23 3.42 19.37 C4.08 16.52 6.10 13.90 7.91 11.36 C9.72 8.82 11.61 5.56 14.29 4.14 C16.97 2.72 20.81 2.75 24.00 2.84 Z" fill="#221D1F"/>
     <g stroke="#EFF1EC" stroke-width="2.2" stroke-linecap="round" fill="none">
@@ -343,7 +448,7 @@
 <div id="nar2" class="nar"></div>
 <div id="balloon"><div id="balloonTx"></div></div>
 <svg id="tails"><path id="tailFill" fill="#fffdf6" stroke="none"/><path id="tailPath" fill="none" stroke="#26190f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
-<button id="skipScene" class="keybtn sm paper" type="button" hidden><span class="kc">건너뛰기</span></button>
+<button id="skipScene" class="keybtn sm paper" type="button" hidden><span data-msg="skip" class="kc">건너뛰기</span></button>
 <div id="boot">
 <svg id="bootBug" viewBox="0 0 250 100" aria-hidden="true">
 <ellipse cx="118" cy="86" rx="104" ry="5" fill="#26190f" opacity=".13"/>
@@ -384,7 +489,7 @@
 </g>
 </svg>
 <p id="bootMsg" role="status"></p>
-<button id="bootRetry" class="keybtn sm paper" type="button" hidden><span class="kc">다시 불러오기</span></button>
+<button id="bootRetry" class="keybtn sm paper" type="button" hidden><span data-msg="retryLoad" class="kc">다시 불러오기</span></button>
 </div>
 <script>
 // 처음 불러오기 — 3D 화면이 한 번 그려지고 제목 글꼴이 오면(길어도 2.5초) 덮개를 걷는다
@@ -401,24 +506,24 @@
   const fontsDone = () => { if (fontsOk) return; fontsOk = true; root.classList.add('fonts'); finish(); };
   const gf = document.getElementById('gfont');
   const askFont = () => requestAnimationFrame(() => {
-    try { document.fonts.load('400 64px "Bagel Fat One"', '지네 못 걷기 시작').then(fontsDone, fontsDone); } catch (e) { fontsDone(); }
+    try { document.fonts.load('400 64px "Bagel Fat One"', GameLanguage.t('name') + ' ' + GameLanguage.t('start')).then(fontsDone, fontsDone); } catch (e) { fontsDone(); }
   });
   if (!gf || !document.fonts) fontsDone();
   else if (gf.sheet && gf.media === 'all') askFont();
   else { gf.addEventListener('load', () => { gf.media = 'all'; askFont(); }); gf.addEventListener('error', fontsDone); }
   setTimeout(fontsDone, 2500);
   // 망이 느리면 한 줄 알리고, 끝내 못 받으면 다시 불러오기 단추
-  const slow = setTimeout(() => { if (!failed) msg.textContent = '불러오는 중…'; }, 4000);
-  const fail = text => {
+  const slow = setTimeout(() => { if (!failed) msg.textContent = GameLanguage.t('loading'); }, 4000);
+  const fail = (key = 'loadFail') => {
     if (finished || failed) return;
     failed = true; clearTimeout(slow);
-    msg.textContent = text || '게임을 불러오지 못했어요.'; retry.hidden = false;
+    msg.textContent = GameLanguage.t(key); retry.hidden = false;
     cover.classList.add('fail');
   };
   retry.addEventListener('click', () => location.reload());
   const ours = f => !f || f.indexOf(location.origin) === 0;
   addEventListener('error', e => { if (!finished && e.error && ours(e.filename)) fail(); });
-  setTimeout(() => { if (!sceneOk) fail('불러오는 데 너무 오래 걸려요.'); }, 40000);
+  setTimeout(() => { if (!sceneOk) fail('tooLong'); }, 40000);
   window.JINE_BOOT = {
     ready(){
       sceneOk = true;
@@ -431,19 +536,21 @@
 })();
 </script>
 <div id="titleScr">
-  <h1>지네 못 걷기</h1>
-  <button id="go" class="keybtn" type="button"><span class="kc">시작</span></button>
+  <label class="language-choice"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-aria="language" aria-label="언어"><option value="auto" data-msg="auto">자동</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option><option value="zh-Hans" lang="zh-Hans">简体中文</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option></select></label>
+  <h1 data-msg="name">지네 못 걷기</h1>
+  <button id="go" class="keybtn" type="button"><span data-msg="start" class="kc">시작</span></button>
 </div>
 <div id="over">
+  <label class="language-choice"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><select data-aria="language" aria-label="언어"><option value="auto" data-msg="auto">자동</option><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option><option value="zh-Hans" lang="zh-Hans">简体中文</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option></select></label>
   <div id="panel">
-    <div id="scoreLabel">이번 기록</div>
+    <div data-msg="score" id="scoreLabel">이번 기록</div>
     <div id="score">0<span>cm</span></div>
     <div id="sub"></div>
-    <button id="again" class="keybtn sm" type="button"><span class="kc">다시</span></button>
+    <button id="again" class="keybtn sm" type="button"><span data-msg="again" class="kc">다시</span></button>
   </div>
   <div id="clipActions" hidden>
-    <div id="clipNote" hidden><span role="status"></span> · <a id="clipOpen" target="_blank" rel="noopener">영상 열기</a></div>
-    <a id="save" class="keybtn sm paper" download><span class="kc">밟히는 장면 저장</span></a>
+    <div id="clipNote" hidden><span role="status"></span> · <a data-msg="openClip" id="clipOpen" target="_blank" rel="noopener">영상 열기</a></div>
+    <a id="save" class="keybtn sm paper" download><span data-msg="saveClip" class="kc">밟히는 장면 저장</span></a>
   </div>
 </div>
 
@@ -456,6 +563,7 @@
   <div class="pad" data-g="2"><div class="cap"><span class="lg">3</span></div></div><div class="pad" data-g="3"><div class="cap"><span class="lg">4</span></div></div>
 </div>
 
+<script>GameLanguage.render();</script>
 <script type="module">
 // ───────────────────────── 3D 엔진 — jsDelivr 가 막히거나 7초 넘게 안 오면 unpkg 에서도 받는다
 const THREE = await new Promise((ok, no) => {
@@ -524,7 +632,7 @@ if (INK) Object.assign(PAL, { sand:'#e3c792', sand2:'#cba56a', grass:'#7cb84a', 
 const canvas = document.getElementById('cv');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias:true, preserveDrawingBuffer:CAPTURE }); }
-catch (e) { if (window.JINE_BOOT) JINE_BOOT.fail('이 기기에서는 3D 화면을 띄우지 못했어요.'); throw e; }
+catch (e) { if (window.JINE_BOOT) JINE_BOOT.fail('no3D'); throw e; }
 // 앱을 내렸다 오거나 폰을 접었다 펴면 크롬이 그래픽을 통째로 초기화할 때가 있다 (WebGL 컨텍스트 끊김).
 // three.js 가 다시 붙여 그림을 새로 올리는데, 그동안은 게임 시계를 멈춘다.
 // 화면이 보이는 채로 4초가 지나도 안 돌아오면 새로 불러온다 (1분 안에 또 그러면 단추로 묻는다)
@@ -540,7 +648,7 @@ setInterval(() => {
   if (Date.now() - last > 60000){ try { sessionStorage.setItem('jine_glreload', String(Date.now())); } catch (e) {} location.reload(); return; }
   document.documentElement.classList.add('boot');
   document.getElementById('boot').classList.remove('gone');
-  if (window.JINE_BOOT){ JINE_BOOT.reset(); JINE_BOOT.fail('화면이 꺼졌어요. 다시 불러와 주세요.'); }
+  if (window.JINE_BOOT){ JINE_BOOT.reset(); JINE_BOOT.fail('lost'); }
 }, 1000);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
@@ -2239,7 +2347,7 @@ let best = 0;
 try { best = parseInt(localStorage.getItem('jine_best') || '0', 10) || 0; } catch (e) {}
 if (CAPTURE) best = parseInt(Q.get('best') || '0', 10) || 0;
 function renderBest(){
-  if (best > 0){ bestEl.innerHTML = '내 최고<b>' + best + 'cm</b>'; bestEl.classList.remove('off'); }
+  if (best > 0){ bestEl.innerHTML = GameLanguage.t('best') + '<b>' + best + 'cm</b>'; bestEl.classList.remove('off'); }
   else bestEl.classList.add('off');
 }
 renderBest();
@@ -2562,13 +2670,20 @@ skipBtn.addEventListener('click', () => {
   }
   cineUI();
 });
+const captions = {};
+function refreshCaptions() {
+  for (const key of Object.keys(LINE_TX)) captions[key] = Array.from(GameLanguage.t(key));
+}
+refreshCaptions();
 const _esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function putText(el, key, n){
   if (n < 0){ if (el.style.display !== 'none') el.style.display = 'none'; el._k = null; return; }
   if (el.style.display !== 'block') el.style.display = 'block';
-  if (el._k === key && el._n === n) return;
-  el._k = key; el._n = n;
-  const ch = PLAN[key].chars.map(c => c.ch);
+  // Keep the footsteps, voice blips and mouth cues on the original timeline.
+  const ch = captions[key];
+  n = Math.round(n * ch.length / PLAN[key].chars.length);
+  if (el._k === key && el._n === n && el._lang === GameLanguage.language) return;
+  el._k = key; el._n = n; el._lang = GameLanguage.language;
   el.innerHTML = _esc(ch.slice(0, n).join('')) + '<span class="off">' + _esc(ch.slice(n).join('')) + '</span>';
 }
 const _bv = new THREE.Vector3();
@@ -2606,7 +2721,7 @@ function cineUI(){
     const fm = lerp(-12, 12, S.fkShown || 0);
     const top0 = fm + 16 + (elNar1.style.display === 'block' ? elNar1.offsetHeight + 12 : 0);
     // 기본 폭(머리 위에 둘 때)의 크기는 대사나 화면 크기가 바뀔 때만 잰다
-    const sig = balKey + '|' + W + 'x' + H;
+    const sig = GameLanguage.language + '|' + balKey + '|' + W + 'x' + H;
     if (elBal._sig !== sig){ elBal._sig = sig; elBalTx.style.maxWidth = ''; elBal._side = null; elBal._dh = elBal.offsetHeight; }
     const topOk = top0 + elBal._dh <= hc.y - hr * 0.5 - 4;          // 위에 둬도 눈썹 위에서 끝나나 (귀 끝은 가려도 된다)
     const roomR = W - fm - 14 - (hc.x + hr + 18), roomL = hc.x - hr - 18 - (fm + 14);
@@ -3344,36 +3459,49 @@ function recNar(c, el, k){
   c.strokeStyle = '#26190f'; c.lineWidth = 3 * k; c.strokeRect(x + 1.5 * k, y + 1.5 * k, w - 3 * k, h - 3 * k);
   if (!REC.fs) REC.fs = parseFloat(getComputedStyle(el).fontSize) || 21;
   const fs = REC.fs * k, lh = fs * 1.38, padX = (3 + 13) * k, padY = (3 + 8) * k;
-  c.font = fs + 'px "Poor Story", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  c.font = fs + 'px "Poor Story", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif';
   c.fillStyle = '#26190f'; c.textBaseline = 'middle';
-  // 줄바꿈은 화면과 같게 — 띄어쓰기에서만 나눈다
-  const text = PLAN[el._k].chars.map(ch => ch.ch).join(''), maxW = w - padX * 2 + 1;
-  const lines = []; let cur = '', start = 0, pos = 0;
-  for (const word of text.split(' ')){
-    const t = cur ? cur + ' ' + word : word;
-    if (cur && c.measureText(t).width > maxW){ lines.push([start, cur]); start = pos; cur = word; }
-    else cur = t;
-    pos += word.length + 1;
+  // Reuse the browser's line breaks, including punctuation and scripts without spaces.
+  // The hidden suffix reserves the whole caption's space during the typewriter reveal.
+  const value = captions[el._k].join('');
+  const key = [value, r.width, r.height, fs].join('|');
+  if (el._rowKey !== key) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange(), rows = [];
+    let pos = 0, top;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      for (let i = 0; i < node.length; i++, pos++) {
+        range.setStart(node,i); range.setEnd(node,i+1);
+        const box = range.getBoundingClientRect();
+        if (!box.width) continue;
+        if (top === undefined || Math.abs(box.top-top) > 1) {
+          rows.push({start:pos,end:pos+1}); top = box.top;
+        } else rows[rows.length-1].end = pos+1;
+      }
+    }
+    el._rowKey = key; el._rows = rows;
   }
-  lines.push([start, cur]);
-  let left = el._n;
-  lines.forEach(([st, ln], i) => {
-    const show = ln.slice(0, Math.max(0, left - st));
+  el._rows.forEach(({start,end}, i) => {
+    const show = value.slice(start, Math.min(el._n,end));
     if (show) c.fillText(show, x + padX, y + padY + lh * (i + 0.5));
   });
 }
 // ───────────────────────── 결과창 · 다시
 const overEl = document.getElementById('over'), panelEl = document.getElementById('panel'), saveBtn = document.getElementById('save');
 const clipActions = document.getElementById('clipActions'), clipNote = document.getElementById('clipNote'), clipOpen = document.getElementById('clipOpen');
-function showOver(){
-  S.overShown = true;
+function renderResultText(){
   const d = Math.floor(S.dist);
-  document.getElementById('scoreLabel').textContent = S.newBest ? '신기록!' : '이번 기록';
+  document.getElementById('scoreLabel').textContent = GameLanguage.t(S.newBest ? 'newBest' : 'score');
   document.getElementById('score').innerHTML = d + '<span>cm</span>';
   const parts = [];
-  if (!S.newBest) parts.push('내 최고 ' + best + 'cm');
-  if (S.falls) parts.push('넘어짐 ' + S.falls + '회');
+  if (!S.newBest) parts.push(GameLanguage.t('best') + ' ' + best + 'cm');
+  if (S.falls) parts.push(GameLanguage.t('falls', S.falls));
   document.getElementById('sub').textContent = parts.join(' · ');
+}
+function showOver(){
+  S.overShown = true;
+  renderResultText();
   panelEl.classList.toggle('newbest', S.newBest);
   overEl.classList.add('on');
   recEnd(true);
@@ -3488,12 +3616,12 @@ goBtn.addEventListener('click', begin);
 document.getElementById('again').addEventListener('click', () => { audioOn(); sfx('keyUp'); resetGame(); });
 saveBtn.addEventListener('click', () => {
   clipNote.hidden = false;
-  clipNote.firstElementChild.textContent = '다운로드 요청됨';
+  clipNote.firstElementChild.textContent = GameLanguage.t('download');
   sfx('keyUp');
 });
 // 컷신 중엔 아무 데나 눌러도 넘어가지 않는다 — 눌린 건 전해졌다는 표시로 화면만 살짝 흔들린다
 document.addEventListener('pointerdown', e => {
-  if (S.phase === 'title' || skipBtn.contains(e.target)) return;
+  if (S.phase === 'title' || skipBtn.contains(e.target) || e.target.closest?.('.language-choice')) return;
   audioOn();
   if (S.phase === 'intro' || (S.dead && !S.overShown)) S.shake = Math.max(S.shake, 0.18);
 }, { passive:true });
@@ -3508,12 +3636,17 @@ padEls.forEach((el, i) => {
   const up = () => padUp(i);
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
 });
+document.addEventListener('gamelanguagechange', () => {
+  refreshCaptions(); renderBest();
+  if (S.overShown) renderResultText();
+  if (clipNote.firstElementChild.textContent) clipNote.firstElementChild.textContent = GameLanguage.t('download');
+});
 // 키보드 — 1·2·3·4 또는 A·S·D·F (한글 자판이어도), 엔터·스페이스로 시작 · 다시
 const KC = { Digit1:0, Digit2:1, Digit3:2, Digit4:3, Numpad1:0, Numpad2:1, Numpad3:2, Numpad4:3, KeyA:0, KeyS:1, KeyD:2, KeyF:3 };
 const KM = { '1':0, '2':1, '3':2, '4':3, 'a':0, 's':1, 'd':2, 'f':3, 'ㅁ':0, 'ㄴ':1, 'ㅇ':2, 'ㄹ':3 };
 const keyOf = e => KC[e.code] ?? KM[(e.key || '').toLowerCase()];
 addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || e.target.closest?.('.language-choice')) return;
   if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
     if (S.phase === 'title'){ e.preventDefault(); begin(); }
     else if (overEl.classList.contains('on')){
