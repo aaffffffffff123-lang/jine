@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>html{touch-action:manipulation;touch-action:pan-x pan-y}</style>
+<script>
+// Suppress native zoom without cancelling game taps, drags or multi-touch input.
+document.addEventListener('gesturestart', e => e.preventDefault(), {capture:true, passive:false});
+document.addEventListener('gesturechange', e => e.preventDefault(), {capture:true, passive:false});
+if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')) {
+  document.addEventListener('touchmove', e => {
+    if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, {capture:true, passive:false});
+}
+</script>
 <meta name="color-scheme" content="only light">
 <title>지네 못 걷기</title>
 <script>
