@@ -380,6 +380,17 @@ const GameLanguage = (() => {
   }
   html:not([lang="ko"]) :is(.nar,#balloonTx){word-break:normal;overflow-wrap:anywhere}
   html:not([lang="ko"]) #save .kc{white-space:normal;text-wrap:balance}
+@supports not (inset: 0) {
+  #cv, #scrib, #vign, #titleScr, #over, #grain, #boot {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+  .pn::before {
+    top: 5px; right: 6px; bottom: 8px; left: 6px;
+  }
+  .cap::before {
+    top: 9px; right: 11px; bottom: 12px; left: 11px;
+  }
+}
 </style>
 </head>
 <body>
