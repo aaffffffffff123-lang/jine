@@ -624,11 +624,10 @@ const GameLanguage = (() => {
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <!-- 글꼴은 따로 받는다 — 구글 글꼴이 느리거나 막혀도 시작 화면은 바로 뜬다 (제목은 글꼴이 오면, 길어도 2.5초 뒤에 보인다) -->
 <link id="gfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Poor+Story&display=swap" media="print" onload="this.media='all'">
 <!-- 3D 엔진은 음원 데이터를 받는 동안 같이 받아 둔다 -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="./three.module.min.js">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; background:#cfeaff; overscroll-behavior:none; }
@@ -1068,9 +1067,9 @@ const GameLanguage = (() => {
 
 <script>GameLanguage.render();</script>
 <script type="module">
-// ───────────────────────── 3D 엔진 — jsDelivr 가 막히거나 7초 넘게 안 오면 unpkg 에서도 받는다
+// ───────────────────────── 3D 엔진 — 같은 사이트에 둔 것을 쓰고, 안 되거나 7초 넘게 안 오면 바깥에서도 받는다
 const THREE = await new Promise((ok, no) => {
-  const urls = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
+  const urls = ['./three.module.min.js', 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js', 'https://unpkg.com/three@0.170.0/build/three.module.min.js'];
   let next = 0, fails = 0, done = false;
   const go = () => {
     if (done || next >= urls.length) return;
