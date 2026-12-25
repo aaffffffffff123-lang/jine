@@ -2,9 +2,9 @@
 <html lang="ko" class="boot">
 <head>
 <meta charset="utf-8">
-<script>/* 한국에는 게임을 제공하지 않습니다. 내용은 /arcade/region.js 에 있습니다. */
+<script>/* 한국에서 열 게임과 막을 게임은 /arcade/region.js 에 있습니다. 이 게임은 먼저 띄우고, 막는 중으로 표시된 기기에서만 그 파일부터 확인합니다. */
 (function(){var k=/[?&](me|region)=/.test(location.search);
-try{k=k||/^(Asia\/Seoul|ROK)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)||/^KR/.test(localStorage.getItem('hg-country'))}catch(e){}
+try{k=k||!!localStorage.getItem('hg-gate-'+location.pathname.split('/')[1])}catch(e){}
 document.write('<script src="/arcade/region.js"'+(k?'':' async')+'><\/script>')})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>html{touch-action:manipulation;touch-action:pan-x pan-y}</style>
